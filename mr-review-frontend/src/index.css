@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --color-neo-yellow: #fce205;
+  --color-neo-blue: #00ebc7;
+  --color-neo-pink: #ff5470;
+  --color-neo-purple: #9d4edd;
+  --color-neo-green: #00b612;
+}
+
+@layer base {
+  body {
+    @apply bg-[#ffe4e1] text-black font-sans antialiased;
+    background-image: radial-gradient(#000000 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+}
+
+/* Custom Neo-brutalist Utilities */
+@layer utilities {
+  .neo-box {
+    @apply border-4 border-black bg-white shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-lg transition-transform;
+  }
+  
+  .neo-box:hover {
+    @apply translate-y-[2px] translate-x-[2px] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+  }
+
+  .neo-button {
+    @apply border-4 border-black font-black uppercase tracking-wider px-6 py-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-[4px] active:translate-x-[4px] active:shadow-none transition-all;
+  }
+
+  .neo-text-shadow {
+    text-shadow: 3px 3px 0px #000;
+  }
+}
