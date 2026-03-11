@@ -1,88 +1,73 @@
-@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Outfit:wght@400;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-neo-yellow: #fce205;
-  --color-neo-blue: #00ebc7;
-  --color-neo-pink: #ff5470;
-  --color-neo-purple: #9d4edd;
-  --color-neo-green: #00b612;
-  --font-comic: 'Bangers', cursive;
-  --font-sans: 'Outfit', sans-serif;
+  --color-cyber-dark: #0f172a;
+  --color-cyber-darker: #020617;
+  --color-cyber-cyan: #06b6d4;
+  --color-cyber-cyan-glow: rgba(6, 182, 212, 0.5);
+  --color-cyber-purple: #8b5cf6;
+  --color-cyber-green: #10b981;
+  --color-cyber-red: #ef4444;
+  --color-cyber-slate: #334155;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: 'Inter', sans-serif;
 }
 
 @layer base {
   body {
-    @apply bg-pink-100 text-black font-sans antialiased overflow-x-hidden;
+    @apply bg-cyber-darker text-slate-300 font-sans antialiased overflow-x-hidden;
     background-image: 
-        radial-gradient(circle at 10% 20%, rgba(252, 226, 5, 0.1) 0%, transparent 20%),
-        radial-gradient(circle at 80% 50%, rgba(0, 235, 199, 0.1) 0%, transparent 20%),
-        radial-gradient(#000000 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 30px 30px;
+        radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.08), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.08), transparent 25%),
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px;
     background-attachment: fixed;
   }
 }
 
 @layer utilities {
-  .comic-title {
-    @apply font-comic tracking-widest uppercase;
-    text-shadow: 4px 4px 0px #000;
+  .tech-title {
+    @apply font-display tracking-tight text-white;
   }
 
-  .glass-comic-card {
-    @apply bg-white/40 backdrop-blur-xl border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] rounded-3xl transition-all duration-300;
+  .glass-panel {
+    @apply bg-slate-900/40 backdrop-blur-xl border border-slate-700/50 shadow-2xl rounded-2xl transition-all duration-300;
   }
 
-  .glass-comic-card:hover {
-    @apply -translate-y-2 -translate-x-1 shadow-[16px_16px_0px_0px_rgba(0,0,0,1)] bg-white/60;
+  .glass-panel:hover {
+    @apply border-slate-600 bg-slate-800/50 shadow-[0_0_20px_rgba(6,182,212,0.1)];
   }
 
-  .neon-border {
-    @apply border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,235,199,1)];
+  .glow-border {
+    @apply border border-cyber-cyan shadow-[0_0_15px_rgba(6,182,212,0.3)];
   }
 
-  .jitter {
-    animation: jitter 0.1s infinite;
+  .glow-text {
+    text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
   }
 
-  @keyframes jitter {
-    0% { transform: translate(0, 0); }
-    25% { transform: translate(1px, 1px); }
-    50% { transform: translate(-1px, 0px); }
-    75% { transform: translate(1px, -1px); }
-    100% { transform: translate(0, 0); }
+  .glow-text-purple {
+    text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
   }
 
-  .floating {
-    animation: floating 3s ease-in-out infinite;
+  .pulse-soft {
+    animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
-  @keyframes floating {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-
-  .shimmer {
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-    background-size: 200% 100%;
-    animation: shimmer 2s infinite;
-  }
-
-  @keyframes shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .5; }
   }
 
   .custom-scrollbar::-webkit-scrollbar {
-    width: 12px;
+    width: 8px;
+    height: 8px;
   }
   .custom-scrollbar::-webkit-scrollbar-track {
-    @apply bg-black/10 rounded-full;
+    @apply bg-slate-900 rounded-full;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-black border-4 border-white/50 rounded-full;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    @apply bg-neo-blue;
+    @apply bg-slate-600 rounded-full hover:bg-slate-500 transition-colors;
   }
 }

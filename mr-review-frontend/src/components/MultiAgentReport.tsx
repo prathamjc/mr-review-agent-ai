@@ -115,31 +115,36 @@ export const MultiAgentReport: React.FC<MultiAgentReportProps> = ({ report }) =>
   };
 
   return (
-    <div className="glass-comic-card overflow-hidden mt-6 relative">
-      <div className="absolute top-4 right-4 bg-neo-purple text-white px-2 py-0.5 text-[10px] font-black uppercase z-20 jitter">
-          Top Secret Analysis
+    <div className="glass-panel overflow-hidden mt-6 relative">
+      <div className="absolute top-4 right-4 bg-cyber-purple/20 border border-cyber-purple text-cyber-purple px-3 py-1 text-[10px] font-mono tracking-widest uppercase z-20 rounded-full shadow-[0_0_10px_rgba(139,92,246,0.3)]">
+          Deep Scan Complete
       </div>
       
-      <div className="border-b-4 border-black bg-neo-yellow p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+      <div className="border-b border-slate-700 bg-slate-800/50 p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-            <h2 className="comic-title text-3xl italic">A.I. Mission Report</h2>
-            <p className="font-black text-xs uppercase tracking-widest text-black/60 mt-1">Multi-Agent Intelligence Active</p>
+            <h2 className="tech-title text-2xl md:text-3xl text-slate-100 mb-1">A.I. Neural Report</h2>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-cyber-cyan glow-text mt-2 flex items-center gap-2">
+               <span className="w-1.5 h-1.5 bg-cyber-cyan rounded-full animate-pulse" />
+               Multi-Agent Intelligence Active
+            </p>
         </div>
         <div className="flex gap-4 w-full md:w-auto">
-          <div className="flex-1 md:flex-none flex items-center justify-between gap-3 bg-white px-4 py-2 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-xl">
-            <span className="font-black uppercase text-xs">Risk Matrix:</span>
+          <div className="flex-1 md:flex-none flex items-center justify-between gap-4 bg-slate-900/80 px-5 py-3 border border-slate-700 rounded-xl">
+            <span className="font-mono text-[10px] text-slate-400 uppercase tracking-widest">Risk Coefficient:</span>
             <span className={cn(
-              "text-xl font-black",
-              report.riskScore > 7 ? "text-red-500" : report.riskScore > 4 ? "text-orange-500" : "text-neo-green"
+              "text-lg font-bold font-mono",
+              report.riskScore > 7 ? "text-cyber-red glow-text" : report.riskScore > 4 ? "text-yellow-500" : "text-cyber-green glow-text"
             )}>
               {report.riskScore}/10
             </span>
           </div>
           <div className={cn(
-            "flex-1 md:flex-none px-6 py-2 border-4 border-black rounded-xl font-black uppercase text-sm flex items-center justify-center gap-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]",
-            report.mergeRecommendation === 'APPROVE' ? "bg-neo-green text-white" : "bg-neo-pink text-white"
+            "flex-1 md:flex-none px-6 py-3 border rounded-xl font-mono text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 transition-all",
+            report.mergeRecommendation === 'APPROVE' 
+              ? "bg-cyber-green/10 border-cyber-green/50 text-cyber-green shadow-[0_0_15px_rgba(16,185,129,0.2)]" 
+              : "bg-cyber-red/10 border-cyber-red/50 text-cyber-red shadow-[0_0_15px_rgba(239,68,68,0.2)]"
           )}>
-            {report.mergeRecommendation === 'APPROVE' ? <CheckCircle size={18} /> : <AlertTriangle size={18} />}
+            {report.mergeRecommendation === 'APPROVE' ? <CheckCircle size={14} /> : <AlertTriangle size={14} />}
             {report.mergeRecommendation}
           </div>
           <button 
@@ -182,25 +187,30 @@ ${report.suggestedTestCases.map(t => '- ' + t).join('\n')}
               a.click();
               URL.revokeObjectURL(url);
             }}
-            className="flex items-center justify-center gap-2 p-2 px-4 border-4 border-black rounded-xl bg-white hover:bg-black hover:text-white transition-colors cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+            className="flex items-center justify-center gap-2 px-5 py-3 border border-slate-700 rounded-xl bg-slate-800 text-slate-300 hover:bg-cyber-cyan hover:border-cyber-cyan hover:text-black transition-all cursor-pointer group"
             title="Download Markdown Report"
           >
-            <Download size={18} className="group-hover:-translate-y-1 transition-transform" />
-            <span className="font-black uppercase text-xs">Export</span>
+            <Download size={16} className="group-hover:-translate-y-1 transition-transform" />
+            <span className="font-mono text-[10px] uppercase tracking-widest hidden md:inline">Export</span>
           </button>
         </div>
       </div>
       
       {report.masterSummary && (
-        <div className="bg-black text-white p-8 border-b-4 border-black relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-2 bg-neo-pink text-xs font-black uppercase rotate-45 translate-x-12 -translate-y-2 w-40 text-center shadow-lg">Master Agent</div>
-            <div className="flex items-start gap-6 relative z-10">
-                <div className="bg-white p-3 rounded-lg rotate-3 group-hover:rotate-6 transition-transform">
-                    <Eye className="text-black w-10 h-10" />
+        <div className="bg-slate-900/60 p-8 border-b border-slate-700 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 h-full w-32 bg-gradient-to-l from-cyber-purple/10 to-transparent pointer-events-none" />
+            <div className="absolute top-4 right-4 text-[10px] font-mono tracking-widest text-cyber-purple/50 uppercase">STAFF_ENGINEER_NODE_01</div>
+            
+            <div className="flex flex-col md:flex-row items-start gap-8 relative z-10">
+                <div className="hidden md:flex p-4 rounded-2xl bg-slate-800/80 border border-slate-700 shadow-[0_0_20px_rgba(139,92,246,0.15)] group-hover:border-cyber-purple/50 transition-colors">
+                    <Eye className="text-cyber-purple w-8 h-8 pulse-soft" />
                 </div>
                 <div className="flex-1">
-                    <h3 className="comic-title text-2xl text-neo-blue mb-2">Lead Engineer's Final Verdict</h3>
-                    <div className="text-sm font-bold text-gray-300 leading-relaxed italic border-l-4 border-neo-blue pl-4 py-1">
+                    <h3 className="tech-title text-xl text-slate-200 mb-4 flex items-center gap-3">
+                        Lead Engineer's Verdict
+                        <span className="h-px bg-slate-700 flex-1 hidden sm:block" />
+                    </h3>
+                    <div className="text-sm font-sans text-slate-300 leading-relaxed border-l-2 border-cyber-purple pl-5 py-1">
                         {report.masterSummary}
                     </div>
                 </div>
@@ -208,33 +218,35 @@ ${report.suggestedTestCases.map(t => '- ' + t).join('\n')}
         </div>
       )}
 
-      <div className="flex border-b-4 border-black overflow-x-auto bg-white/50 backdrop-blur-md no-scrollbar">
+      <div className="flex border-b border-slate-700 overflow-x-auto bg-slate-900/40 no-scrollbar custom-scrollbar">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as any)}
             className={cn(
-              "flex items-center gap-2 px-8 py-5 font-black uppercase text-xs border-r-4 border-black transition-all whitespace-nowrap relative group",
-              activeTab === tab.id ? "bg-black text-white" : "hover:bg-neo-blue/20"
+              "flex items-center gap-2 px-6 py-4 font-mono uppercase text-[10px] tracking-widest border-r border-slate-700 transition-all whitespace-nowrap relative group",
+              activeTab === tab.id ? "bg-slate-800 text-cyber-cyan" : "text-slate-500 hover:text-slate-300 hover:bg-slate-800/50"
             )}
           >
-            <tab.icon size={16} className={cn(activeTab === tab.id ? "animate-pulse" : "group-hover:rotate-12 transition-transform")} />
+            <tab.icon size={14} className={cn(activeTab === tab.id ? "text-cyber-cyan" : "text-slate-500 group-hover:text-slate-400")} />
             {tab.label}
             {tab.count !== undefined && (
               <span className={cn(
-                "ml-1 text-[10px] px-1.5 py-0.5 rounded-full border-2 border-current font-black",
-                tab.count > 0 ? (tab.id === 'bugs' ? "bg-neo-pink text-white" : "bg-neo-purple text-white") : "bg-neo-green text-white"
+                "ml-2 text-[9px] px-1.5 py-0.5 rounded-full border border-current",
+                tab.count > 0 
+                  ? (tab.id === 'bugs' ? "bg-cyber-red/10 text-cyber-red" : "bg-cyber-purple/10 text-cyber-purple") 
+                  : "bg-cyber-green/10 text-cyber-green"
               )}>
                 {tab.count}
               </span>
             )}
-            {activeTab === tab.id && <div className="absolute bottom-0 left-0 w-full h-1 bg-neo-yellow" />}
+            {activeTab === tab.id && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-cyber-cyan shadow-[0_-2px_10px_rgba(6,182,212,0.5)]" />}
           </button>
         ))}
       </div>
 
-      <div className="p-8 md:p-12 bg-white/40 min-h-[300px] leading-relaxed relative">
-          <div className="prose prose-slate max-w-none prose-headings:comic-title prose-headings:text-2xl prose-p:font-bold prose-p:text-gray-800 font-bold">
+      <div className="p-8 md:p-12 bg-slate-900/40 min-h-[300px] leading-relaxed relative">
+          <div className="prose prose-invert prose-slate max-w-none prose-headings:tech-title prose-headings:text-slate-200 prose-p:text-slate-300 prose-a:text-cyber-cyan prose-strong:text-slate-100">
             {renderContent()}
           </div>
       </div>

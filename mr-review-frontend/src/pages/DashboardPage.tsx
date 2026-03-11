@@ -84,102 +84,110 @@ export const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen p-4 md:p-8 font-sans selection:bg-neo-blue selection:text-black">
+    <div className="min-h-screen p-4 md:p-8 font-sans selection:bg-cyber-cyan selection:text-white">
       {/* Dynamic Background Elements */}
-      <div className="fixed top-10 left-10 w-32 h-32 bg-neo-yellow/20 rounded-full blur-3xl -z-10 floating" />
-      <div className="fixed bottom-20 right-10 w-64 h-64 bg-neo-blue/20 rounded-full blur-3xl -z-10 floating" style={{ animationDelay: '1s' }} />
+      <div className="fixed top-10 left-10 w-64 h-64 bg-cyber-purple/10 rounded-full blur-[100px] -z-10 pulse-soft" />
+      <div className="fixed bottom-20 right-10 w-96 h-96 bg-cyber-cyan/10 rounded-full blur-[100px] -z-10 pulse-soft" style={{ animationDelay: '1s' }} />
 
       <header className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center mb-16 gap-8 relative">
-        <div className="relative group">
-            <div className="absolute -inset-2 bg-neo-pink rounded-xl rotate-3 group-hover:rotate-6 transition-transform -z-10" />
-            <div className="bg-black p-4 rotate-1 shadow-[8px_8px_0px_0px_rgba(255,255,255,1)]">
-                <Github className="text-white w-10 h-10 group-hover:jitter" />
+        <div className="relative group flex items-center gap-4">
+            <div className="p-3 bg-slate-800/80 rounded-xl border border-slate-700 shadow-[0_0_15px_rgba(139,92,246,0.3)] group-hover:border-cyber-purple transition-all">
+                <Github className="text-cyber-cyan w-8 h-8" />
             </div>
-            <div className="absolute -top-8 -right-8 bg-neo-yellow border-4 border-black px-4 py-1 font-black uppercase italic -rotate-12 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                V2.0 ALPHA
+            <div className="flex flex-col">
+              <span className="text-xs font-mono text-cyber-purple tracking-widest uppercase glow-text-purple">System Online</span>
+              <span className="text-[10px] text-slate-500 font-mono tracking-widest">v2.0.0-alpha</span>
             </div>
         </div>
         
-        <h1 className="comic-title text-5xl md:text-7xl text-center md:text-left scale-110 md:scale-100">
-            AI REVIE<span className="text-neo-blue">WER</span>
+        <h1 className="tech-title text-4xl md:text-5xl text-center md:text-left font-light tracking-tight">
+            AI <span className="text-cyber-cyan font-bold glow-text">REVIEWER</span>
         </h1>
         
         {token ? (
           <button 
             onClick={handleLogout}
-            className="neo-button bg-neo-pink text-white flex items-center gap-2 group"
+            className="px-6 py-2.5 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-cyber-red hover:text-cyber-red transition-all flex items-center gap-2 group text-sm font-medium"
           >
-            <LogOut size={20} className="group-hover:-translate-x-1 transition-transform" /> LOGOUT
+            <LogOut size={16} className="group-hover:-translate-x-1 transition-transform" /> Disconnect
           </button>
         ) : (
           <button 
             onClick={handleLogin}
-            className="neo-button bg-white text-black flex items-center gap-2 group hover:bg-black hover:text-white"
+            className="px-6 py-2.5 rounded-lg bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/50 hover:bg-cyber-cyan hover:text-black transition-all flex items-center gap-2 group text-sm font-medium shadow-[0_0_10px_rgba(6,182,212,0.2)]"
           >
-            <Github size={20} className="group-hover:rotate-12 transition-transform" /> CONNECT GITHUB
+            <Github size={16} /> Authenticate GH
           </button>
         )}
       </header>
 
       <main className="max-w-6xl mx-auto">
-        <section className="glass-comic-card p-1 md:p-1 mb-16 relative">
-          <div className="absolute -top-6 left-10 bg-black text-white px-6 py-2 font-black uppercase tracking-tighter -rotate-1 shadow-[4px_4px_0px_0px_rgba(0,235,199,1)]">
-              Primary Objective
-          </div>
-          <div className="p-8 md:p-12">
-              <form onSubmit={handleReview} className="flex flex-col md:flex-row gap-6">
+        <section className="glass-panel p-1 mb-16 relative overflow-hidden group">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyber-cyan to-transparent opacity-50 group-hover:opacity-100 transition-opacity" />
+          <div className="p-8 md:p-12 relative z-10">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="w-2 h-2 rounded-full bg-cyber-purple glow-border animate-pulse" />
+                <span className="text-xs uppercase tracking-[0.2em] font-mono text-cyber-purple">Target Acquisition</span>
+              </div>
+              <form onSubmit={handleReview} className="flex flex-col md:flex-row gap-4">
                 <div className="flex-1 relative">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-black w-6 h-6" />
+                    <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
                     <input
                         type="text"
-                        placeholder="PASTE YOUR MISSION URL HERE..."
+                        placeholder="Enter Pull Request URL..."
                         value={prUrl}
                         onChange={(e) => setPrUrl(e.target.value)}
-                        className="w-full pl-14 pr-6 py-5 border-4 border-black font-black text-xl rounded-2xl bg-white/50 backdrop-blur-sm focus:bg-white transition-all placeholder:text-gray-400 placeholder:italic uppercase"
+                        className="w-full pl-14 pr-6 py-4 border border-slate-700 rounded-xl bg-slate-900/50 text-slate-200 focus:outline-none focus:border-cyber-cyan focus:ring-1 focus:ring-cyber-cyan focus:bg-slate-800 transition-all font-mono text-sm placeholder:text-slate-600"
                     />
                 </div>
                 <button
                   type="submit"
                   disabled={isReviewing}
-                  className="neo-button bg-neo-yellow hover:bg-yellow-300 min-w-[220px] text-2xl flex items-center justify-center gap-3"
+                  className="px-8 py-4 rounded-xl bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/50 hover:bg-cyber-cyan hover:text-cyber-darker transition-all font-semibold tracking-wide flex items-center justify-center gap-3 min-w-[200px]"
                 >
-                  {isReviewing ? <Loader2 className="animate-spin" /> : 'ROAST IT!'}
+                  {isReviewing ? <><Loader2 className="animate-spin" /> Processing</> : 'Initiate Scan'}
                 </button>
               </form>
               {localError && (
-                <div className="mt-6 flex items-center gap-3 text-red-600 font-black bg-red-100/80 backdrop-blur-sm p-4 border-4 border-black rounded-xl animate-bounce">
-                  <AlertTriangle /> {localError}
+                <div className="mt-6 flex items-center gap-3 text-cyber-red text-sm font-mono bg-cyber-red/10 p-4 border border-cyber-red/30 rounded-xl">
+                  <AlertTriangle size={16} /> {localError}
                 </div>
               )}
           </div>
         </section>
 
         {isReviewing && !reviews?.[0] && (
-             <div className="glass-comic-card p-8 md:p-16 text-center overflow-hidden relative">
-                <div className="absolute inset-0 shimmer -z-10 opacity-30" />
-                <div className="relative max-w-2xl mx-auto">
-                    <div className="w-20 h-20 bg-neo-blue rounded-full mx-auto flex items-center justify-center border-4 border-black mb-6 floating">
-                        <Loader2 size={40} className="animate-spin text-black" />
+             <div className="glass-panel p-8 md:p-12 text-center relative">
+                <div className="relative max-w-3xl mx-auto">
+                    <div className="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-700 mx-auto flex items-center justify-center mb-8 relative">
+                        <div className="absolute inset-0 rounded-2xl glow-border pulse-soft" />
+                        <Loader2 size={24} className="animate-spin text-cyber-cyan" />
                     </div>
                     
                     {/* Real-time Agent Status Output */}
-                    <div className="mt-8 bg-white border-4 border-black p-6 rounded-xl text-left shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-                       <h4 className="font-black uppercase mb-4 text-center border-b-4 border-black pb-2">Multi-Agent Brain Array</h4>
-                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div className="bg-slate-900/80 border border-slate-700 p-6 rounded-xl text-left font-mono">
+                       <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                           <h4 className="text-xs uppercase tracking-widest text-slate-400">Neural Network Active</h4>
+                           <span className="text-xs text-cyber-cyan animate-pulse">Processing...</span>
+                       </div>
+                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-6">
                           {Object.entries(agentStatuses).map(([agent, status]) => (
-                            <div key={agent} className="flex items-center gap-2 text-sm font-bold uppercase">
+                            <div key={agent} className="flex items-center gap-3 text-sm">
                               {status === 'completed' ? (
-                                <CheckCircle size={16} className="text-neo-green" />
+                                <CheckCircle size={14} className="text-cyber-green" />
                               ) : (
-                                <Activity size={16} className="text-neo-pink animate-pulse" />
+                                <Activity size={14} className="text-cyber-purple animate-pulse" />
                               )}
-                              <span className={status === 'completed' ? 'text-gray-500' : 'text-black'}>
+                              <span className={`${status === 'completed' ? 'text-slate-500' : 'text-slate-200'}`}>
                                 {agent}
                               </span>
                             </div>
                           ))}
                           {Object.keys(agentStatuses).length === 0 && (
-                            <div className="col-span-full text-center text-gray-500 italic animate-pulse">Establishing neural connection...</div>
+                            <div className="col-span-full flex items-center gap-3 text-slate-500 text-sm">
+                                <span className="w-1.5 h-1.5 bg-slate-500 rounded-full animate-ping" />
+                                Synchronizing with GitHub API...
+                            </div>
                           )}
                        </div>
                     </div>
@@ -188,23 +196,26 @@ export const DashboardPage: React.FC = () => {
         )}
 
         {reviews && reviews.length > 0 && (
-          <div className="space-y-20">
+          <div className="space-y-16">
              <div className="relative">
-                 <div className="absolute -left-4 top-20 w-1 bg-black h-full hidden lg:block" />
                  {/* Latest Review */}
                  <div className="relative z-10">
                     <MultiAgentReport report={reviews[0]} />
                  </div>
                  
                  {reviews[0].diff && (
-                    <div className="mt-12 rotate-1">
+                    <div className="mt-12">
                         <DetailedDiffViewer oldValue="" newValue={reviews[0].diff} />
                     </div>
                  )}
              </div>
              
-             <div className="pt-20 border-t-8 border-black border-dashed">
-                <h3 className="comic-title text-5xl mb-12 italic underline decoration-neo-pink decoration-8 underline-offset-8">Mission History</h3>
+             <div className="pt-16 border-t border-slate-800">
+                <div className="flex items-center gap-4 mb-8">
+                  <div className="h-px bg-slate-800 flex-1" />
+                  <h3 className="text-xs uppercase tracking-[0.2em] font-mono text-slate-500">Historical Scans</h3>
+                  <div className="h-px bg-slate-800 flex-1" />
+                </div>
                 <ReviewSection 
                     reviews={reviews.slice(1)} 
                     title="" 
@@ -214,20 +225,21 @@ export const DashboardPage: React.FC = () => {
         )}
 
         {isLoading && !reviews && (
-          <div className="text-center py-20 px-4">
-            <div className="bg-white border-4 border-black p-8 inline-block -rotate-2 -z-10">
-                <p className="comic-title text-3xl animate-pulse">Scanning Vault Data...</p>
+          <div className="text-center py-24">
+            <div className="inline-flex items-center gap-3 text-slate-500 font-mono text-sm px-6 py-3 rounded-full border border-slate-800/50 bg-slate-900/30">
+                <Loader2 size={16} className="animate-spin text-cyber-cyan" />
+                Accessing Central Databanks...
             </div>
           </div>
         )}
       </main>
       
-      <footer className="max-w-6xl mx-auto mt-32 py-12 border-t-4 border-black flex flex-col md:flex-row justify-between items-center opacity-60 font-black text-sm uppercase tracking-tighter gap-4">
-          <p>© 2026 AI MR REVIEWER - TOP SECRET</p>
-          <div className="flex gap-8">
-              <a href="#" className="hover:text-neo-blue transition-colors">Documentation</a>
-              <a href="#" className="hover:text-neo-blue transition-colors">Privacy Policy</a>
-              <a href="#" className="hover:text-neo-blue transition-colors">Terms of Service</a>
+      <footer className="max-w-6xl mx-auto mt-24 py-8 border-t border-slate-800/50 flex flex-col md:flex-row justify-between items-center text-xs font-mono tracking-widest text-slate-600 gap-4">
+          <p>© 2026 AI CODE REVIEWER [OPSEC VERIFIED]</p>
+          <div className="flex gap-6">
+              <a href="#" className="hover:text-cyber-cyan transition-colors hover:glow-text">Docs</a>
+              <a href="#" className="hover:text-cyber-cyan transition-colors hover:glow-text">Privacy</a>
+              <a href="#" className="hover:text-cyber-cyan transition-colors hover:glow-text">Terms</a>
           </div>
       </footer>
     </div>

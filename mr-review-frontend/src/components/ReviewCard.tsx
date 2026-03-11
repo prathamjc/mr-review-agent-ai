@@ -19,44 +19,44 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
   const isApproved = review.mergeRecommendation === 'APPROVE';
 
   return (
-    <div className="glass-comic-card p-6 hover:rotate-1 transition-all cursor-pointer relative group overflow-hidden">
-      <div className="absolute top-0 right-0 w-16 h-16 bg-neo-yellow/20 -rotate-45 translate-x-8 -translate-y-8 group-hover:translate-x-6 transition-transform" />
+    <div className="glass-panel p-6 hover:-translate-y-1 transition-all cursor-pointer relative group overflow-hidden">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-cyber-cyan/5 blur-3xl rounded-full group-hover:bg-cyber-cyan/10 transition-colors" />
       
-      <div className="flex justify-between items-start mb-6">
+      <div className="flex justify-between items-start mb-6 relative z-10">
         <div className="flex items-center gap-2">
-            <span className="bg-black text-white border-2 border-black font-black px-3 py-1 text-[10px] uppercase shadow-[2px_2px_0px_0px_rgba(0,235,199,1)]">
+            <span className="bg-slate-800 text-slate-300 border border-slate-700 px-3 py-1 text-[10px] font-mono tracking-widest uppercase rounded">
                 {review.owner}/{review.repo} #{review.prNumber}
             </span>
         </div>
         <div className={cn(
-          "px-4 py-1 border-4 border-black font-black uppercase text-xs shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]",
-          isApproved ? 'bg-neo-green text-white' : 'bg-neo-pink text-white'
+          "px-3 py-1 border rounded text-[10px] font-mono tracking-widest uppercase",
+          isApproved ? 'bg-cyber-green/10 border-cyber-green/50 text-cyber-green' : 'bg-cyber-red/10 border-cyber-red/50 text-cyber-red'
         )}>
           {review.mergeRecommendation}
         </div>
       </div>
 
-      <h3 className="text-2xl font-black mb-6 line-clamp-2 italic leading-tight group-hover:text-neo-purple transition-colors">
-        "{review.summary}"
+      <h3 className="text-lg font-medium mb-6 line-clamp-2 leading-snug text-slate-200 group-hover:text-cyber-cyan transition-colors relative z-10">
+        {review.summary}
       </h3>
 
-      <div className="grid grid-cols-3 gap-6 pt-6 border-t-4 border-black border-dashed">
-        <div className="flex flex-col">
-            <span className="text-[10px] font-black uppercase text-gray-400 mb-1">Risk Factor</span>
+      <div className="grid grid-cols-3 gap-4 pt-5 border-t border-slate-800/50 relative z-10">
+        <div className="flex flex-col gap-1">
+            <span className="text-[9px] font-mono uppercase tracking-widest text-slate-500">Risk Factor</span>
             <span className={cn(
-                "text-2xl font-black comic-title shadow-none",
-                review.riskScore > 7 ? 'text-neo-pink' : review.riskScore > 4 ? 'text-neo-yellow' : 'text-neo-green'
+                "text-lg font-mono font-bold",
+                review.riskScore > 7 ? 'text-cyber-red' : review.riskScore > 4 ? 'text-yellow-500' : 'text-cyber-green'
             )}>
                 {review.riskScore}/10
             </span>
         </div>
-        <div className="flex flex-col">
-            <span className="text-[10px] font-black uppercase text-gray-400 mb-1">Confidence</span>
-            <span className="text-2xl font-black comic-title shadow-none text-neo-blue">{review.confidenceScore * 10}%</span>
+        <div className="flex flex-col gap-1">
+            <span className="text-[9px] font-mono uppercase tracking-widest text-slate-500">Confidence</span>
+            <span className="text-lg font-mono font-bold text-cyber-cyan">{review.confidenceScore * 10}%</span>
         </div>
-        <div className="flex flex-col items-end justify-end">
-            <span className="text-[10px] font-black uppercase text-gray-400 mb-1 tracking-tighter">Mission Date</span>
-            <span className="text-sm font-black uppercase">{new Date(review.createdAt).toLocaleDateString()}</span>
+        <div className="flex flex-col items-end gap-1">
+            <span className="text-[9px] font-mono uppercase tracking-widest text-slate-500">System Date</span>
+            <span className="text-sm font-mono text-slate-400">{new Date(review.createdAt).toLocaleDateString()}</span>
         </div>
       </div>
     </div>
