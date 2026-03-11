@@ -11,20 +11,32 @@ export class GithubService {
     this.token = this.configService.get<string>('GITHUB_TOKEN') || '';
   }
 
-  getHeaders(isDiff = false) {
+  getHeaders(token?: string, isDiff = false) {
+    const useToken = token || this.token;
     return {
-      Authorization: `token ${this.token}`,
+      Authorization: `token ${useToken}`,
       Accept: isDiff ? 'application/vnd.github.v3.diff' : 'application/vnd.github.v3+json',
     };
   }
 
-  async getPrDiff(owner: string, repo: string, prNumber: number): Promise<string> {
+  async getPrDiff(owner: string, repo: string, prNumber: number, token?: string): Promise<string> {
     const url = `https://api.github.com/repos/${owner}/${repo}/pulls/${prNumber}`;
     try {
-      const response = await axios.get(url, { headers: this.getHeaders(true) });
+      const response = await axios.get(url, { headers: this.getHeaders(token, true) });
       return response.data;
     } catch (error) {
       this.logger.error(`Failed to fetch PR diff: ${error.message}`);
+      throw error;
+    }
+  }
+
+  async getPrFullDetails(owner: string, repo: string, prNumber: number, token?: string): Promise<any> {
+    const url = `https://api.github.com/repos/${owner}/${repo}/pulls/${prNumber}`;
+    try {
+      const response = await axios.get(url, { headers: this.getHeaders(token) });
+      return response.data;
+    } catch (error) {
+      this.logger.error(`Failed to fetch PR details: ${error.message}`);
       throw error;
     }
   }
@@ -41,6 +53,22 @@ export class GithubService {
       return response.data;
     } catch (error) {
       this.logger.error(`Failed to post comment: ${error.message}`);
+      throw error;
+    }
+  }
+
+  async getPrStatus(owner: string, repo: string, prNumber: number, token?: string): Promise<any> {
+    const url = `https://api.github.com/repos/${owner}/${repo}/pulls/${prNumber}`;
+    try {
+      const response = await axios.get(url, { headers: this.getHeaders(token) });
+      return { 
+        mergeable: response.data.mergeable, 
+        mergeable_state: response.data.mergeable_state,
+        additions: response.data.additions,
+        deletions: response.data.deletions,
+      };
+    } catch (error) {
+      this.logger.error(`Failed to fetch PR status: ${error.message}`);
       throw error;
     }
   }

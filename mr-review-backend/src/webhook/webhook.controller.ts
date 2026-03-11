@@ -49,7 +49,14 @@ export class WebhookController {
           const reviewData = await this.aiService.reviewCode(diff);
           
           // 3. Post Comment (Combine summary and markdown)
-          const comment = `### AI Review Summary\n**Score: ${reviewData.qualityScore}/10** | **Security: ${reviewData.securityStatus}**\n\n${reviewData.summary}\n\n---\n\n${reviewData.reviewMarkdown}`;
+          const comment = `### AI Review Summary
+**Code Quality: ${reviewData.qualityScore}/10** | **QA UI/UX: ${reviewData.uxScore}/10** | **Security: ${reviewData.securityStatus}**
+
+> ${reviewData.summary}
+
+---
+
+${reviewData.reviewMarkdown}`;
           await this.githubService.postPrComment(owner, repo, prNumber, comment);
           
           return { status: 'success', message: `Review posted for PR #${prNumber}` };

@@ -19,6 +19,22 @@ export class GitlabService {
     return headers;
   }
 
+  async getMrStatus(owner: string, repo: string, mrIid: number): Promise<{ hasConflicts: boolean }> {
+    const encodedProjectId = encodeURIComponent(`${owner}/${repo}`);
+    const url = `https://gitlab.com/api/v4/projects/${encodedProjectId}/merge_requests/${mrIid}`;
+    
+    try {
+      const response = await axios.get(url, { headers: this.getHeaders() });
+      // GitLab's 'has_conflicts' field
+      return {
+        hasConflicts: response.data.has_conflicts === true,
+      };
+    } catch (error) {
+      this.logger.error(`Failed to fetch GitLab MR status: ${error.message}`);
+      throw error;
+    }
+  }
+
   async getMrDiff(owner: string, repo: string, mrIid: number): Promise<string> {
     const encodedProjectId = encodeURIComponent(`${owner}/${repo}`);
     const url = `https://gitlab.com/api/v4/projects/${encodedProjectId}/merge_requests/${mrIid}/changes`;

@@ -2,104 +2,120 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import OpenAI from 'openai';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import axios from 'axios';
 
 @Injectable()
 export class AiService {
   private readonly logger = new Logger(AiService.name);
   private openai: OpenAI;
+  private groq: OpenAI;
+  private together: OpenAI;
   private genAI: GoogleGenerativeAI;
-  
-  private readonly systemPrompt = `You are a senior software engineer.
+  private readonly systemPrompt = `You are a senior software engineer. 
 Review this pull request code and provide a structured JSON response.
-
-Identify:
-- bugs
-- bad coding practices
-- missing error handling
-- performance issues
-- security vulnerabilities (SQL injection, exposed secrets, unsafe APIs)
-
-Assign a "qualityScore" from 0 to 10.
-Determine "securityStatus" as "Secure", "Warning", or "Critical".
-Provide a "summary" of the changes in 1-2 sentences.
-Provide a "reviewMarkdown" containing the detailed review report.
-
-Response MUST be a valid JSON object with the following keys:
-{
-  "qualityScore": number,
-  "securityStatus": string,
-  "summary": string,
-  "reviewMarkdown": string
-}
-
-Markdown format for reviewMarkdown:
-- Line numbers and actionable feedback.
-- Use emojis for emphasis.
-`;
+Identify bugs, security risks, quality issues, and performance bottlenecks.
+Return ONLY raw JSON.`;
 
   constructor(private configService: ConfigService) {
     const geminiKey = this.configService.get<string>('GEMINI_API_KEY');
     const openaiKey = this.configService.get<string>('OPENAI_API_KEY');
+    const groqKey = this.configService.get<string>('GROQ_API_KEY');
+    const togetherKey = this.configService.get<string>('TOGETHER_API_KEY');
 
-    if (geminiKey) {
-      this.genAI = new GoogleGenerativeAI(geminiKey);
-      this.logger.log('AI Service: Gemini Online');
-    }
+    if (geminiKey) this.genAI = new GoogleGenerativeAI(geminiKey);
+    if (openaiKey) this.openai = new OpenAI({ apiKey: openaiKey });
     
-    if (openaiKey) {
-      this.openai = new OpenAI({ apiKey: openaiKey });
-      this.logger.log('AI Service: OpenAI Online');
+    if (groqKey) {
+      this.groq = new OpenAI({
+        apiKey: groqKey,
+        baseURL: 'https://api.groq.com/openai/v1',
+      });
+    }
+
+    if (togetherKey) {
+      this.together = new OpenAI({
+        apiKey: togetherKey,
+        baseURL: 'https://api.together.xyz/v1',
+      });
     }
   }
 
-  async reviewCode(diff: string): Promise<any> {
+  async reviewCode(diff: string, customPrompt?: string): Promise<any> {
+    const prompt = customPrompt || this.systemPrompt;
     if (!diff || diff.trim().length === 0) {
       return {
         qualityScore: 0,
+        uxScore: 0,
         securityStatus: 'Unknown',
         summary: 'No changes detected.',
         reviewMarkdown: 'No changes found to review.',
       };
     }
 
-    // Try Gemini First
+    // Agent V2 Logic: Priority Groq -> Together -> Gemini -> OpenAI
+    try {
+      const resultText = await this.callModel(`${prompt}\n\nCode Diff:\n\n${diff}`);
+      return this.cleanJsonResponse(resultText);
+    } catch (error) {
+      this.logger.error(`AI Review Failed: ${error.message}`);
+      throw error;
+    }
+  }
+
+  async callModel(prompt: string, model?: string): Promise<string> {
+    if (this.groq) {
+      return this.callOpenAICompatible(this.groq, model || 'llama3-70b-8192', prompt);
+    }
+    if (this.together) {
+      return this.callOpenAICompatible(this.together, model || 'mistralai/Mixtral-8x7B-Instruct-v0.1', prompt);
+    }
     if (this.genAI) {
-      try {
-        const model = this.genAI.getGenerativeModel({ 
-          model: 'gemini-2.5-flash',
-          generationConfig: { responseMimeType: 'application/json' }
-        });
-        
-        const result = await model.generateContent(`${this.systemPrompt}\n\nCode Diff:\n\n${diff}`);
-        const response = await result.response;
-        return JSON.parse(response.text());
-      } catch (error) {
-        this.logger.error(`Gemini Review Failed: ${error.message}`);
-        if (!this.openai) throw error; // Rethrow if no fallback
-      }
+      return this.callGemini(model || 'gemini-1.5-flash', prompt);
     }
-
-    // Fallback to OpenAI
     if (this.openai) {
-      try {
-        const response = await this.openai.chat.completions.create({
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: 'system', content: this.systemPrompt },
-            { role: 'user', content: `Code Diff:\n\n${diff}` },
-          ],
-          temperature: 0.2,
-          response_format: { type: 'json_object' },
-        });
-
-        const content = response.choices[0].message.content || '{}';
-        return JSON.parse(content);
-      } catch (error) {
-        this.logger.error(`OpenAI Review Failed: ${error.message}`);
-        throw error;
-      }
+      return this.callOpenAICompatible(this.openai, model || 'gpt-4o-mini', prompt);
     }
+    throw new Error('No AI provider configured.');
+  }
 
-    throw new Error('No AI provider configured. Please add GEMINI_API_KEY or OPENAI_API_KEY to your .env file.');
+  private cleanJsonResponse(jsonString: string): any {
+    try {
+      const cleanedString = jsonString.replace(/^```json\s*|\s*```$/g, '').trim();
+      return JSON.parse(cleanedString);
+    } catch (error) {
+      this.logger.error(`Failed to parse JSON: ${error.message}`);
+      return { reviewMarkdown: jsonString }; // Fallback to raw text if JSON fails
+    }
+  }
+
+  private async callOpenAICompatible(client: OpenAI, model: string, prompt: string): Promise<string> {
+    const response = await client.chat.completions.create({
+      model,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.2,
+    });
+    return response.choices[0].message.content || '';
+  }
+
+  private async callGemini(modelName: string, prompt: string): Promise<string> {
+    const model = this.genAI.getGenerativeModel({ model: modelName });
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    return response.text();
+  }
+
+  async callOllama(prompt: string, model: string = 'llama3'): Promise<string> {
+    const url = this.configService.get<string>('OLLAMA_URL') || 'http://localhost:11434/api/generate';
+    try {
+      const response = await axios.post(url, {
+        model,
+        prompt,
+        stream: false,
+      });
+      return response.data.response;
+    } catch (error) {
+      this.logger.error(`Ollama Call Failed: ${error.message}`);
+      throw error;
+    }
   }
 }
