@@ -64,9 +64,8 @@ Return ONLY raw JSON.`;
 
   async callModel(prompt: string, model?: string): Promise<string> {
     const providers = [
-      { name: 'groq', client: this.groq, modelStr: 'llama3-70b-8192', call: (p: string) => this.callOpenAICompatible(this.groq, model || 'llama3-70b-8192', p) },
+      { name: 'gemini', client: this.genAI, modelStr: 'gemini-1.5-pro', call: (p: string) => this.callGemini(model || 'gemini-1.5-pro', p) },
       { name: 'together', client: this.together, modelStr: 'mistralai/Mixtral-8x7B-Instruct-v0.1', call: (p: string) => this.callOpenAICompatible(this.together, model || 'mistralai/Mixtral-8x7B-Instruct-v0.1', p) },
-      { name: 'gemini', client: this.genAI, modelStr: 'gemini-1.5-flash', call: (p: string) => this.callGemini(model || 'gemini-1.5-flash', p) },
       { name: 'openai', client: this.openai, modelStr: 'gpt-4o-mini', call: (p: string) => this.callOpenAICompatible(this.openai, model || 'gpt-4o-mini', p) }
     ];
 
