@@ -74,7 +74,17 @@ export const ReportPage: React.FC = () => {
             </div>
             
             <div className="flex flex-col gap-4 w-full md:w-auto">
-                <button className="neo-button bg-neo-blue text-black flex items-center justify-center gap-2 group">
+                <button
+                  onClick={async () => {
+                    try {
+                      await axios.post(`http://localhost:3000/review/${id}/comment`);
+                      alert('Comment posted to pull request');
+                    } catch (err: any) {
+                      alert('Failed to post comment: ' + err.message);
+                    }
+                  }}
+                  className="neo-button bg-neo-blue text-black flex items-center justify-center gap-2 group"
+                >
                     <Rocket size={20} className="group-hover:jitter" /> EXPORT TO GITHUB
                 </button>
             </div>

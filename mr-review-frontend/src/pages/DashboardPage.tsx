@@ -4,13 +4,47 @@ import { prUrlSchema } from '../schemas/review.schema';
 import { ReviewSection } from '../components/ReviewSection';
 import { MultiAgentReport } from '../components/MultiAgentReport';
 import { DetailedDiffViewer } from '../components/DetailedDiffViewer';
-import { Github, LogOut, Search, Loader2, AlertTriangle } from 'lucide-react';
+import { Github, LogOut, Search, Loader2, AlertTriangle, CheckCircle, Activity } from 'lucide-react';
+import { io } from 'socket.io-client';
 
 export const DashboardPage: React.FC = () => {
   const [prUrl, setPrUrl] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem('gh_token'));
-  const { reviews, isLoading, triggerReview, isReviewing } = useReviews();
+  const { reviews, isLoading, triggerReview, isReviewing, activeJobId } = useReviews();
+  const [agentStatuses, setAgentStatuses] = useState<Record<string, string>>({});
+
+
+
+  useEffect(() => {
+    let interval: any;
+    let socket: any;
+
+    if (isReviewing) {
+      setAgentStatuses({}); // Reset statuses on new review
+      
+      // WebSocket Connection
+      if (activeJobId) {
+        socket = io('http://localhost:3001');
+        
+        socket.on('connect', () => {
+          socket.emit('subscribeToJob', activeJobId);
+        });
+
+        socket.on('agentProgress', (payload: any) => {
+          setAgentStatuses(prev => ({
+            ...prev,
+            [payload.agentName]: payload.status
+          }));
+        });
+      }
+    }
+
+    return () => {
+      clearInterval(interval);
+      if (socket) socket.disconnect();
+    };
+  }, [isReviewing, activeJobId]);
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -121,14 +155,34 @@ export const DashboardPage: React.FC = () => {
         </section>
 
         {isReviewing && !reviews?.[0] && (
-             <div className="glass-comic-card p-16 text-center overflow-hidden relative">
+             <div className="glass-comic-card p-8 md:p-16 text-center overflow-hidden relative">
                 <div className="absolute inset-0 shimmer -z-10 opacity-30" />
-                <div className="relative">
-                    <div className="w-24 h-24 bg-neo-blue rounded-full mx-auto flex items-center justify-center border-4 border-black mb-6 floating">
-                        <Loader2 size={48} className="animate-spin text-black" />
+                <div className="relative max-w-2xl mx-auto">
+                    <div className="w-20 h-20 bg-neo-blue rounded-full mx-auto flex items-center justify-center border-4 border-black mb-6 floating">
+                        <Loader2 size={40} className="animate-spin text-black" />
                     </div>
-                    <p className="comic-title text-4xl">Analyzing Payload...</p>
-                    <p className="font-bold text-gray-500 mt-2 italic uppercase tracking-widest">Deploying Specialized Agents</p>
+                    
+                    {/* Real-time Agent Status Output */}
+                    <div className="mt-8 bg-white border-4 border-black p-6 rounded-xl text-left shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+                       <h4 className="font-black uppercase mb-4 text-center border-b-4 border-black pb-2">Multi-Agent Brain Array</h4>
+                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                          {Object.entries(agentStatuses).map(([agent, status]) => (
+                            <div key={agent} className="flex items-center gap-2 text-sm font-bold uppercase">
+                              {status === 'completed' ? (
+                                <CheckCircle size={16} className="text-neo-green" />
+                              ) : (
+                                <Activity size={16} className="text-neo-pink animate-pulse" />
+                              )}
+                              <span className={status === 'completed' ? 'text-gray-500' : 'text-black'}>
+                                {agent}
+                              </span>
+                            </div>
+                          ))}
+                          {Object.keys(agentStatuses).length === 0 && (
+                            <div className="col-span-full text-center text-gray-500 italic animate-pulse">Establishing neural connection...</div>
+                          )}
+                       </div>
+                    </div>
                 </div>
              </div>
         )}

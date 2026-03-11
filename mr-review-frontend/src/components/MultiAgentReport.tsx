@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Bug, Zap, Activity, FileText, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Shield, Bug, Zap, Activity, FileText, CheckCircle, AlertTriangle, Download, Paintbrush, BookOpen, Eye, Package } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -15,21 +15,30 @@ interface MultiAgentReportProps {
     qualityFeedback: string;
     performanceAnalysis: string;
     suggestedTestCases: string[];
+    codeStyleFeedback: string;
+    documentationFeedback: string;
+    accessibilityIssues: string[];
+    dependencyAnalysis: string;
+    masterSummary?: string;
     riskScore: number;
     mergeRecommendation: string;
   };
 }
 
 export const MultiAgentReport: React.FC<MultiAgentReportProps> = ({ report }) => {
-  const [activeTab, setActiveTab] = useState<'summary' | 'bugs' | 'security' | 'quality' | 'performance' | 'tests'>('summary');
+  const [activeTab, setActiveTab] = useState<'summary' | 'bugs' | 'security' | 'quality' | 'performance' | 'tests' | 'style' | 'docs' | 'a11y' | 'deps'>('summary');
 
   const tabs = [
     { id: 'summary', label: 'Summary', icon: FileText },
     { id: 'bugs', label: 'Bugs', icon: Bug, count: report.bugsDetected.length },
     { id: 'security', label: 'Security', icon: Shield, count: report.securityIssues.length },
     { id: 'quality', label: 'Quality', icon: Activity },
+    { id: 'style', label: 'Style', icon: Paintbrush },
     { id: 'performance', label: 'Performance', icon: Zap },
+    { id: 'docs', label: 'Docs', icon: BookOpen },
     { id: 'tests', label: 'Test Cases', icon: CheckCircle },
+    { id: 'a11y', label: 'Access', icon: Eye, count: report.accessibilityIssues?.length || 0 },
+    { id: 'deps', label: 'Deps', icon: Package },
   ];
 
   const renderContent = () => {
@@ -68,8 +77,12 @@ export const MultiAgentReport: React.FC<MultiAgentReportProps> = ({ report }) =>
         );
       case 'quality':
         return <div className="prose prose-slate max-w-none">{report.qualityFeedback}</div>;
+      case 'style':
+        return <div className="prose prose-slate max-w-none">{report.codeStyleFeedback}</div>;
       case 'performance':
         return <div className="prose prose-slate max-w-none">{report.performanceAnalysis}</div>;
+      case 'docs':
+        return <div className="prose prose-slate max-w-none">{report.documentationFeedback}</div>;
       case 'tests':
         return (
           <ul className="space-y-2">
@@ -81,6 +94,23 @@ export const MultiAgentReport: React.FC<MultiAgentReportProps> = ({ report }) =>
             ))}
           </ul>
         );
+      case 'a11y':
+        return (
+          <ul className="space-y-2">
+            {(report.accessibilityIssues || []).length > 0 ? (
+              report.accessibilityIssues.map((issue, i) => (
+                <li key={i} className="flex items-start gap-2 text-purple-700">
+                  <Eye size={16} className="mt-1 flex-shrink-0" />
+                  <span>{issue}</span>
+                </li>
+              ))
+            ) : (
+              <li className="text-green-600">No accessibility issues identified.</li>
+            )}
+          </ul>
+        );
+      case 'deps':
+        return <div className="prose prose-slate max-w-none">{report.dependencyAnalysis}</div>;
     }
   };
 
@@ -112,8 +142,71 @@ export const MultiAgentReport: React.FC<MultiAgentReportProps> = ({ report }) =>
             {report.mergeRecommendation === 'APPROVE' ? <CheckCircle size={18} /> : <AlertTriangle size={18} />}
             {report.mergeRecommendation}
           </div>
+          <button 
+            onClick={() => {
+              const mdContent = `# AI Report Summary
+${report.summary}
+
+## Logical Bugs
+${report.bugsDetected.length ? report.bugsDetected.map(b => '- ' + b).join('\\n') : 'None'}
+
+## Security Issues
+${report.securityIssues.length ? report.securityIssues.map(s => '- ' + s).join('\\n') : 'None'}
+
+## Accessibility Issues
+${(report.accessibilityIssues || []).length ? report.accessibilityIssues.map(a => '- ' + a).join('\\n') : 'None'}
+
+## Quality Feedback
+${report.qualityFeedback}
+
+## Code Style
+${report.codeStyleFeedback}
+
+## Performance Analysis
+${report.performanceAnalysis}
+
+## Dependency Analysis
+${report.dependencyAnalysis}
+
+## Documentation
+${report.documentationFeedback}
+
+## Suggested Test Cases
+${report.suggestedTestCases.map(t => '- ' + t).join('\n')}
+`;
+              const blob = new Blob([mdContent], { type: 'text/markdown' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'ai-review-report.md';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="flex items-center justify-center gap-2 p-2 px-4 border-4 border-black rounded-xl bg-white hover:bg-black hover:text-white transition-colors cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+            title="Download Markdown Report"
+          >
+            <Download size={18} className="group-hover:-translate-y-1 transition-transform" />
+            <span className="font-black uppercase text-xs">Export</span>
+          </button>
         </div>
       </div>
+      
+      {report.masterSummary && (
+        <div className="bg-black text-white p-8 border-b-4 border-black relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-2 bg-neo-pink text-xs font-black uppercase rotate-45 translate-x-12 -translate-y-2 w-40 text-center shadow-lg">Master Agent</div>
+            <div className="flex items-start gap-6 relative z-10">
+                <div className="bg-white p-3 rounded-lg rotate-3 group-hover:rotate-6 transition-transform">
+                    <Eye className="text-black w-10 h-10" />
+                </div>
+                <div className="flex-1">
+                    <h3 className="comic-title text-2xl text-neo-blue mb-2">Lead Engineer's Final Verdict</h3>
+                    <div className="text-sm font-bold text-gray-300 leading-relaxed italic border-l-4 border-neo-blue pl-4 py-1">
+                        {report.masterSummary}
+                    </div>
+                </div>
+            </div>
+        </div>
+      )}
 
       <div className="flex border-b-4 border-black overflow-x-auto bg-white/50 backdrop-blur-md no-scrollbar">
         {tabs.map((tab) => (

@@ -41,6 +41,18 @@ export class Review extends Document {
   suggestedTestCases: string[];
 
   @Prop()
+  codeStyleFeedback: string;
+
+  @Prop()
+  documentationFeedback: string;
+
+  @Prop({ type: [String] })
+  accessibilityIssues: string[];
+
+  @Prop()
+  dependencyAnalysis: string;
+
+  @Prop()
   riskScore: number;
 
   @Prop()

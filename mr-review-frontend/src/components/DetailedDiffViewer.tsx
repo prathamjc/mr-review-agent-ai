@@ -1,5 +1,14 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import ReactDiffViewer, { DiffMethod } from 'react-diff-viewer-continued';
+import Prism from 'prismjs';
+import 'prismjs/themes/prism.css';
+import 'prismjs/components/prism-typescript';
+import 'prismjs/components/prism-javascript';
+import 'prismjs/components/prism-jsx';
+import 'prismjs/components/prism-tsx';
+import 'prismjs/components/prism-css';
+import 'prismjs/components/prism-json';
+import 'prismjs/components/prism-python';
 
 interface DetailedDiffViewerProps {
   oldValue: string;
@@ -12,6 +21,17 @@ export const DetailedDiffViewer: React.FC<DetailedDiffViewerProps> = ({
   newValue, 
   splitView = true 
 }) => {
+
+  useEffect(() => {
+    Prism.highlightAll();
+  }, [oldValue, newValue]);
+
+  const renderContent = (content: string) => {
+    return (
+      <span dangerouslySetInnerHTML={{ __html: Prism.highlight(content, Prism.languages.typescript, 'typescript') }} />
+    );
+  };
+
   return (
     <div className="glass-comic-card overflow-hidden mt-6 relative">
       <div className="bg-black text-white p-4 font-black uppercase tracking-widest flex justify-between items-center">
@@ -31,6 +51,7 @@ export const DetailedDiffViewer: React.FC<DetailedDiffViewerProps> = ({
           newValue={newValue}
           splitView={splitView}
           compareMethod={DiffMethod.LINES}
+          renderContent={renderContent}
           styles={{
             variables: {
               light: {

@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -10,6 +11,9 @@ async function bootstrap() {
   
   // Enable CORS for frontend integration
   app.enableCors();
+
+  // Enable global validation
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
   // Setup Swagger API Documentation
   const config = new DocumentBuilder()

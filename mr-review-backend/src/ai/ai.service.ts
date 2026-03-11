@@ -63,19 +63,31 @@ Return ONLY raw JSON.`;
   }
 
   async callModel(prompt: string, model?: string): Promise<string> {
-    if (this.groq) {
-      return this.callOpenAICompatible(this.groq, model || 'llama3-70b-8192', prompt);
+    const providers = [
+      { name: 'groq', client: this.groq, modelStr: 'llama3-70b-8192', call: (p: string) => this.callOpenAICompatible(this.groq, model || 'llama3-70b-8192', p) },
+      { name: 'together', client: this.together, modelStr: 'mistralai/Mixtral-8x7B-Instruct-v0.1', call: (p: string) => this.callOpenAICompatible(this.together, model || 'mistralai/Mixtral-8x7B-Instruct-v0.1', p) },
+      { name: 'gemini', client: this.genAI, modelStr: 'gemini-1.5-flash', call: (p: string) => this.callGemini(model || 'gemini-1.5-flash', p) },
+      { name: 'openai', client: this.openai, modelStr: 'gpt-4o-mini', call: (p: string) => this.callOpenAICompatible(this.openai, model || 'gpt-4o-mini', p) }
+    ];
+
+    let lastError: Error | null = null;
+
+    for (const provider of providers) {
+      if (provider.client) {
+        try {
+          this.logger.log(`Attempting AI generation with provider: ${provider.name}`);
+          const result = await provider.call(prompt);
+          this.logger.log(`Successfully generated review using ${provider.name}`);
+          return result;
+        } catch (error) {
+          this.logger.warn(`Provider ${provider.name} failed: ${error.message}. Trying next fallback...`);
+          lastError = error;
+        }
+      }
     }
-    if (this.together) {
-      return this.callOpenAICompatible(this.together, model || 'mistralai/Mixtral-8x7B-Instruct-v0.1', prompt);
-    }
-    if (this.genAI) {
-      return this.callGemini(model || 'gemini-1.5-flash', prompt);
-    }
-    if (this.openai) {
-      return this.callOpenAICompatible(this.openai, model || 'gpt-4o-mini', prompt);
-    }
-    throw new Error('No AI provider configured.');
+
+    this.logger.error('All configured AI providers failed.');
+    throw new Error(`All AI providers failed. Last error: ${lastError?.message || 'No providers configured.'}`);
   }
 
   private cleanJsonResponse(jsonString: string): any {

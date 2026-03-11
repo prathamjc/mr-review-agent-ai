@@ -10,6 +10,9 @@ import { GitlabModule } from './gitlab/gitlab.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { CacheModule } from '@nestjs/cache-manager';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 
 @Module({
   imports: [
@@ -23,6 +26,12 @@ import { AuthModule } from './auth/auth.module';
     ReviewModule,
     GitlabModule,
     AuthModule,
+    ThrottlerModule.forRoot([{
+        ttl: 60000,
+        limit: 10,
+    }]),
+    CacheModule.register({ isGlobal: true, ttl: 3600000 }), // 1 hour cache
+    EventEmitterModule.forRoot(),
   ],
   controllers: [AppController, WebhookController],
   providers: [AppService],
