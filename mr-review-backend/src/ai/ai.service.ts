@@ -86,7 +86,11 @@ Return ONLY raw JSON.`;
     }
 
     this.logger.error('All configured AI providers failed.');
-    throw new Error(`All AI providers failed. Last error: ${lastError?.message || 'No providers configured.'}`);
+    const errorMsg = lastError?.message || 'No providers configured.';
+    if (errorMsg.includes('429') || errorMsg.includes('quota')) {
+      throw new Error(`AI QUOTA EXCEEDED: The system is unable to process the review because the AI provider limits have been reached. Details: ${errorMsg}`);
+    }
+    throw new Error(`AI_FAILURE: All AI providers failed to respond. Last error: ${errorMsg}`);
   }
 
   private cleanJsonResponse(jsonString: string): any {

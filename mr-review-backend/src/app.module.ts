@@ -13,6 +13,7 @@ import { AuthModule } from './auth/auth.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { CacheModule } from '@nestjs/cache-manager';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { HealthController } from './health/health.controller';
 
 @Module({
   imports: [
@@ -33,7 +34,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     CacheModule.register({ isGlobal: true, ttl: 3600000 }), // 1 hour cache
     EventEmitterModule.forRoot(),
   ],
-  controllers: [AppController, WebhookController],
+  controllers: [AppController, WebhookController, HealthController],
   providers: [AppService],
 })
 export class AppModule {}
